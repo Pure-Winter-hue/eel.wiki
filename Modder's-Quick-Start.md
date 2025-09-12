@@ -101,9 +101,10 @@ Each wedge on the wheel is one object in `emoteList`:
 ---
 
 ## Icons (optional)
+64x64 square pngs are recommended. 
 ```jsonc
 { "label": "@mymod:emote.rear", "anim": "rear", "type": "toggle",
-  "icon": "mymod:textures/gui/emotes/rear.svg" }
+  "icon": "mymod:textures/gui/emotes/rear.png" }
 ```
 
 ---
