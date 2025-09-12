@@ -1,61 +1,37 @@
 # Modder’s Quick Start — Entity Emote Library (EEL)
 
-Add an **emote wheel** to any entity using **only JSON**. This shows **where it goes**, **what each field means**, and **how to localize labels**. For troubleshooting, see the **Debugging** wiki page.
+Add an **emote wheel** to any entity using **only JSON**. This page shows **where to put the JSON**, **what each field means**, and **how to localize labels**. For troubleshooting, see the **Debugging** wiki page.
 
 ---
 
 ## Where does the JSON go?
 
-EEL is an **entity behavior**. In Vintage Story **1.20+**, you should:
-
-- **Register the behavior** in **both** `client.behaviors[]` and `server.behaviors[]` (unless you’re purposely making it client- or server‑only).  
-- Put the **shared settings** in **`behaviorConfigs`** so you don’t duplicate them on both sides (recommended).
-
-### Recommended layout (1.20+)
+Use **entity behaviors**. On 1.20+, register on **both sides** and keep shared settings in `behaviorConfigs`.
 
 ```jsonc
 {
   "behaviorConfigs": {
     "rideableemotes": {
+      "ismountable": true,
       "langDomain": "mymod",
       "langPrefix": "emote",
       "emoteList": [
-        { "label": "Rear",      "anim": "rear",            "type": "toggle" },
-        { "label": "Head Nod",  "anim": "nod",             "type": "once"   },
-        { "label": "Graze",     "anim": "graze",           "type": "loop", "loops": 2 },
-        { "label": "Fin Flare", "anim": "emote_finflare",  "type": "once"   }  // custom emote
+        { "label": "Rear",   "anim": "rear",   "type": "once" },
+        { "label": "Buck",   "anim": "buck",   "type": "once" },
+        { "label": "Bite",   "anim": "attack", "type": "once" },
+        { "label": "Lay",    "anim": "sit",    "type": "toggle", "cancelOnMove": true,
+          "icon": "mymod:textures/gui/emotes/sit-icon.png" },
+        { "label": "Piaffe", "anim": "piaffe", "type": "toggle", "cancelOnMove": false }
       ]
     }
   },
-  "client": {
-    "behaviors": [
-      { "code": "rideableemotes" }
-    ]
-  },
-  "server": {
-    "behaviors": [
-      { "code": "rideableemotes" }
-    ]
-  }
+  "client": { "behaviors": [ { "code": "rideableemotes" } ] },
+  "server": { "behaviors": [ { "code": "rideableemotes" } ] }
 }
 ```
-
 ### Alternative (inline on each side)
-
-```jsonc
-"client": {
-  "behaviors": [
-    { "code": "rideableemotes", "langDomain": "mymod", "langPrefix": "emote",
-      "emoteList": [ { "label": "Rear", "anim": "rear", "type": "toggle" } ] }
-  ]
-},
-"server": {
-  "behaviors": [
-    { "code": "rideableemotes", "langDomain": "mymod", "langPrefix": "emote",
-      "emoteList": [ { "label": "Rear", "anim": "rear", "type": "toggle" } ] }
-  ]
-}
-```
+(Under both client AND server, but NOT in entity behaviors, because you're using inline keys.)
+![alt](https://i.ibb.co/9kHL2j0X/Screenshot-2025-09-11-232604.png)
 
 > **Notes**  
 > • Client plays the animation on the model; server can gate who may trigger.  
@@ -69,24 +45,25 @@ EEL is an **entity behavior**. In Vintage Story **1.20+**, you should:
 Each wedge on the wheel is one object in `emoteList`:
 
 ```jsonc
-{ "label": "Rear", "anim": "rear", "type": "toggle", "loops": 1 }
+{ "label": "Rear", "anim": "rear", "type": "toggle", "loops": 1, "cancelOnMove": true }
 ```
 
 - **`label`** — Shown to the player. Plain text or a localization key (see below).  
-- **`anim`** — Animation code on the entity’s client model.  
-- **`type`** — How it plays:  
-  - `"once"` → play once and stop.  
-  - `"loop"` → loop until it meets `loops` (or is cancelled).  
-  - `"toggle"` → start on first select, stop on next select.  
-- **`loops`** *(int, optional)* — Minimum repeats for `"loop"`. Ignored by `"once"`/`"toggle"`.
+- **`anim`** — Animation code on the entity’s client model. (Custom emote-only anims are fine.)  
+- **`type`** — Playback:
+  - `"once"` → play once and stop.
+  - `"loop"` → loop until `loops` is reached (or cancelled).
+  - `"toggle"` → start on first select, stop on next select.
+- **`loops`** *(int, optional)* — Minimum repeats for `"loop"`.
+- **`cancelOnMove`** *(bool, optional)* — **Stop the emote when movement input occurs.**
+  - `true` → cancel as soon as the entity starts to move (good for **Lay/Sit**).
+  - `false` → allow the emote to continue while moving (good for **Piaffe**, idle gaits).
 
-> **Custom animations for emotes**: You can have animations that are **only** used by the emote wheel (e.g., `emote_finflare`) and reference them via `anim`. As long as you saved them as an animation on the shape in VSMC, you can use them as an emote! You can also patch other people's existing mods with your custom emotes. (See patching page, WIP explaining.)
+> Tip: set `cancelOnMove` explicitly per emote to avoid surprises.
 
 ---
 
-## Localization (labels the right way)
-
-You can show a human string **or** route through your lang files.
+## Localization (labels)
 
 ### A) Direct label
 ```json
@@ -94,22 +71,15 @@ You can show a human string **or** route through your lang files.
 ```
 
 ### B) Explicit key in `label`
-Use an **at‑prefixed** key and define it in your lang file.
-
 ```jsonc
 { "label": "@mymod:emote.rear", "anim": "rear", "type": "toggle" }
 ```
 `assets/mymod/lang/en.json`
 ```json
-{
-  "emote.rear": "Rear",
-  "emote.graze": "Graze"
-}
+{ "emote.rear": "Rear" }
 ```
 
 ### C) Auto-key from label with `langDomain` + `langPrefix`
-Set these once and write human labels; EEL **slugifies** the label to build `<domain>:<prefix>.<slug>`.
-
 ```jsonc
 "langDomain": "mymod",
 "langPrefix": "emote",
@@ -118,22 +88,19 @@ Set these once and write human labels; EEL **slugifies** the label to build `<do
   { "label": "Head Nod",  "anim": "nod",  "type": "once"   }
 ]
 ```
-Expected keys in `assets/mymod/lang/en.json`:
+`assets/mymod/lang/en.json`
 ```json
 {
   "emote.rear": "Rear",
   "emote.head-nod": "Head Nod"
 }
 ```
-
-> If a key is missing, EEL falls back to the raw `label` text.
+**Working Example**
+![alt](https://i.ibb.co/qLhPh1Gh/Screenshot-2025-09-11-233819.png)
 
 ---
 
 ## Icons (optional)
-
-Reference an icon with a domain path (SVG or PNG).
-
 ```jsonc
 { "label": "@mymod:emote.rear", "anim": "rear", "type": "toggle",
   "icon": "mymod:textures/gui/emotes/rear.svg" }
@@ -142,5 +109,4 @@ Reference an icon with a domain path (SVG or PNG).
 ---
 
 ## Where to read next
-
 See **Debugging** (separate wiki page) for log flags, common pitfalls, and server-side rules.
