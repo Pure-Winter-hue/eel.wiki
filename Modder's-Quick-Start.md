@@ -101,7 +101,7 @@ Each wedge on the wheel is one object in `emoteList`:
 ---
 
 ## Icons (optional)
-64x64 square pngs are recommended. You can mix text labels and pngs if you want.
+64x64 square pngs are recommended and are case sensitive. You can mix text labels and pngs if you want.
 ```jsonc
 { "label": "@mymod:emote.rear", "anim": "rear", "type": "toggle",
   "icon": "mymod:textures/gui/emotes/rear.png" }
