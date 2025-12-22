@@ -6,28 +6,26 @@ Add an **emote wheel** to any entity using **only JSON**. This page shows **wher
 
 ## Where does the JSON go?
 
-Use **entity behaviors**. On 1.20+, register on **both sides** and keep shared settings in `behaviorConfigs`.
+Use **entity behaviors**. Do not use `behaviorConfigs`, use server and client.
 
-```jsonc
+```json
 {
-  "behaviorConfigs": {
-    "rideableemotes": {
-      "ismountable": true,
-      "langDomain": "mymod", // If using labels instead of icons, you can localize them.
-      "langPrefix": "emote",
-      "emoteList": [
+  "code": "RideableEmotes",
+  "properties": {
+    "ismountable": true,
+    "langDomain": "mymod", // If using labels instead of icons, you can localize them.
+    "langPrefix": "emote",
+    "emoteList": [
         { "label": "Rear",   "anim": "rear",   "type": "once" },
         { "label": "Buck",   "anim": "buck",   "type": "once" },
         { "label": "Bite",   "anim": "attack", "type": "once" },
         { "label": "Lay",    "anim": "sit",    "type": "toggle", "cancelOnMove": true,
           "icon": "mymod:textures/gui/emotes/sit-icon.png" }, //Icons are optional, otherwise it just uses label. :) Use only pngs right now.
         { "label": "Piaffe", "anim": "piaffe", "type": "toggle", "cancelOnMove": false }
-      ]
-    }
-  },
-  "client": { "behaviors": [ { "code": "rideableemotes" } ] },
-  "server": { "behaviors": [ { "code": "rideableemotes" } ] }
+    ]
+  }
 }
+
 ```
 # The rest is pretty much optional or just good to know, or for the advanced.
 ```
