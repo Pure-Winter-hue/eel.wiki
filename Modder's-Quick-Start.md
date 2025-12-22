@@ -13,14 +13,14 @@ Use **entity behaviors**. On 1.20+, register on **both sides** and keep shared s
   "behaviorConfigs": {
     "rideableemotes": {
       "ismountable": true,
-      "langDomain": "mymod",
+      "langDomain": "mymod", // If using labels instead of icons, you can localize them.
       "langPrefix": "emote",
       "emoteList": [
         { "label": "Rear",   "anim": "rear",   "type": "once" },
         { "label": "Buck",   "anim": "buck",   "type": "once" },
         { "label": "Bite",   "anim": "attack", "type": "once" },
         { "label": "Lay",    "anim": "sit",    "type": "toggle", "cancelOnMove": true,
-          "icon": "mymod:textures/gui/emotes/sit-icon.png" },
+          "icon": "mymod:textures/gui/emotes/sit-icon.png" }, //Icons are optional, otherwise it just uses label. :) Use only pngs right now.
         { "label": "Piaffe", "anim": "piaffe", "type": "toggle", "cancelOnMove": false }
       ]
     }
@@ -28,6 +28,10 @@ Use **entity behaviors**. On 1.20+, register on **both sides** and keep shared s
   "client": { "behaviors": [ { "code": "rideableemotes" } ] },
   "server": { "behaviors": [ { "code": "rideableemotes" } ] }
 }
+```
+# The rest is pretty much optional or just good to know, or for the advanced.
+```
+
 ```
 ### Alternative (inline on each side)
 (Under both client AND server, but NOT in entity behaviors, because you're using inline keys.)
